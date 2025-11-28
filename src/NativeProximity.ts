@@ -3,12 +3,14 @@ import { TurboModuleRegistry } from 'react-native';
 
 export type ProximityData = {
   near: boolean;
-  distance?: number | null; // en cm si Android lo soporta
+  distance?: number | null;
 };
 
 export interface Spec extends TurboModule {
   isAvailable(): Promise<boolean>;
-
+  validateSensor(
+    timeoutMs: number
+  ): Promise<{ ok: boolean; reason?: string; samples?: number }>;
   addListener(eventName: 'proximityDidChange'): void;
   removeListeners(count: number): void;
 }

@@ -14,4 +14,14 @@ export function addProximityListener(listener: (data: ProximityData) => void) {
   });
 }
 
+export function validateSensor(timeoutMs: number) {
+  if (!isProximityAvailable()) {
+    throw new Error('Proximity sensor not available');
+  }
+  return ProximityNative.validateSensor(timeoutMs);
+}
+
+export function removeProximityListener() {
+  return ProximityNative.removeListeners(1);
+}
 export type { ProximityData };
