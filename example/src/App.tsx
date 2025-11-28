@@ -26,7 +26,7 @@ export default function App() {
     };
   }, []);
   const validate = () => {
-    validateSensor(1000).then((result) => {
+    validateSensor(10000).then((result) => {
       setReason(result.reason || '');
       setSamples(result.samples || 0);
       setIsOk(result.ok);
