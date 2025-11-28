@@ -1,5 +1,5 @@
 {
-  "name": "react-native-proximity",
+  "name": "react-native-device-proximity",
   "version": "0.1.0",
   "description": "A cross-platform React Native module for accessing the device proximity sensor using the New Architecture (JSI/TurboModules).",
   "main": "./lib/module/index.js",
@@ -28,7 +28,8 @@
   "!**/__tests__",
   "!**/__fixtures__",
   "!**/__mocks__",
-  "!**/.*"
+  "!**/.*",
+  "!**/*.map"
 ],
   "scripts": {
     "example": "yarn workspace react-native-proximity-example",

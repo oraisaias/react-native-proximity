@@ -1,5 +1,0 @@
-# No subir source maps de JS
-lib/module/**/*.map
-
-# No subir source maps de tipos TS
-lib/typescript/**/*.map
