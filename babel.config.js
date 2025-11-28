@@ -1,4 +1,6 @@
 module.exports = {
+  sourceMaps: false,
+
   overrides: [
     {
       exclude: /\/node_modules\//,

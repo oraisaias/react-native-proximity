@@ -5,32 +5,31 @@
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
   "exports": {
-    ".": {
-      "source": "./src/index.tsx",
-      "types": "./lib/typescript/src/index.d.ts",
-      "default": "./lib/module/index.js"
-    },
-    "./package.json": "./package.json"
+  ".": {
+    "source": "./src/index.tsx",
+    "types": "./lib/typescript/src/index.d.ts",
+    "default": "./lib/module/index.js"
   },
+  "./package.json": "./package.json"
+},
+
   "files": [
-    "src",
-    "lib",
-    "android",
-    "ios",
-    "cpp",
-    "*.podspec",
-    "react-native.config.js",
-    "!ios/build",
-    "!android/build",
-    "!android/gradle",
-    "!android/gradlew",
-    "!android/gradlew.bat",
-    "!android/local.properties",
-    "!**/__tests__",
-    "!**/__fixtures__",
-    "!**/__mocks__",
-    "!**/.*"
-  ],
+  "lib",
+  "android",
+  "ios",
+  "*.podspec",
+  "react-native.config.js",
+  "!ios/build",
+  "!android/build",
+  "!android/gradle",
+  "!android/gradlew",
+  "!android/gradlew.bat",
+  "!android/local.properties",
+  "!**/__tests__",
+  "!**/__fixtures__",
+  "!**/__mocks__",
+  "!**/.*"
+],
   "scripts": {
     "example": "yarn workspace react-native-proximity-example",
     "clean": "del-cli android/build example/android/build example/android/app/build example/ios/build lib",
