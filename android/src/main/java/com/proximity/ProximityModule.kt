@@ -35,7 +35,11 @@ class ProximityModule(
     promise.resolve(proximitySensor != null)
   }
 
-  override fun start() {
+  // OJO: NativeProximitySpec NO define start/stop,
+  // por eso ya no los marcamos como override.
+
+  @Suppress("unused")
+  fun start() {
     if (!listening && proximitySensor != null) {
       sensorManager?.registerListener(
         this,
@@ -46,7 +50,8 @@ class ProximityModule(
     }
   }
 
-  override fun stop() {
+  @Suppress("unused")
+  fun stop() {
     if (listening) {
       sensorManager?.unregisterListener(this)
       listening = false

@@ -3,10 +3,15 @@
 
 @implementation Proximity {
   BOOL _observing;
+  NSInteger _listenerCount;
 }
 
 + (NSString *)moduleName {
   return @"Proximity";
+}
+
++ (BOOL)requiresMainQueueSetup {
+  return YES;
 }
 
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
@@ -24,42 +29,52 @@
 #pragma mark - EventEmitter lifecycle
 
 - (void)startObserving {
+  if (_observing) return;
+
+  _observing = YES;
   dispatch_async(dispatch_get_main_queue(), ^{
     UIDevice *device = [UIDevice currentDevice];
-    device.proximityMonitoringEnabled = YES;
 
-    if (!self->_observing) {
-      self->_observing = YES;
-      [[NSNotificationCenter defaultCenter] addObserver:self
-        selector:@selector(handleProximityChange:)
-        name:UIDeviceProximityStateDidChangeNotification
-        object:device];
-    }
+    // Primero registrar el observer
+    [[NSNotificationCenter defaultCenter] addObserver:self
+      selector:@selector(handleProximityChange:)
+      name:UIDeviceProximityStateDidChangeNotification
+      object:device];
+
+    // Luego habilitar el monitoreo
+    device.proximityMonitoringEnabled = YES;
   });
 }
 
 - (void)stopObserving {
+  if (!_observing) return;
+
+  _observing = NO;
   dispatch_async(dispatch_get_main_queue(), ^{
     UIDevice *device = [UIDevice currentDevice];
     device.proximityMonitoringEnabled = NO;
 
-    if (self->_observing) {
-      self->_observing = NO;
-      [[NSNotificationCenter defaultCenter] removeObserver:self
-        name:UIDeviceProximityStateDidChangeNotification
-        object:device];
-    }
+    [[NSNotificationCenter defaultCenter] removeObserver:self
+      name:UIDeviceProximityStateDidChangeNotification
+      object:device];
   });
 }
 
 #pragma mark - EventEmitter required
 
 - (void)addListener:(NSString *)eventName {
-  [self startObserving];
+  [super addListener:eventName];
+  _listenerCount++;
+  if (_listenerCount == 1) {
+    [self startObserving];
+  }
 }
 
 - (void)removeListeners:(double)count {
-  if (count == 0) {
+  [super removeListeners:count];
+  _listenerCount -= (NSInteger)count;
+  if (_listenerCount <= 0) {
+    _listenerCount = 0;
     [self stopObserving];
   }
 }
@@ -71,12 +86,15 @@
 #pragma mark - Notification
 
 - (void)handleProximityChange:(NSNotification *)notification {
-  UIDevice *device = [UIDevice currentDevice];
-  [self sendEventWithName:@"proximityDidChange"
-                     body:@{
-                       @"near": @(device.proximityState),
-                       @"distance": [NSNull null]
-                     }];
+  // Solo enviar eventos si hay listeners activos
+  if (_listenerCount > 0) {
+    UIDevice *device = [UIDevice currentDevice];
+    [self sendEventWithName:@"proximityDidChange"
+                       body:@{
+                         @"near": @(device.proximityState),
+                         @"distance": [NSNull null]
+                       }];
+  }
 }
 
 @end

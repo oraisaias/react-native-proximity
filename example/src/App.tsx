@@ -29,7 +29,7 @@ export default function App() {
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        backgroundColor: 'red',
+        backgroundColor: 'blue',
       }}
     >
       <Text style={{ fontSize: 24 }}>Near? {near ? 'YES' : 'NO'}</Text>
