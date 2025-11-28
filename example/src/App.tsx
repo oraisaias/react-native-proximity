@@ -1,20 +1,38 @@
-import { Text, View, StyleSheet } from 'react-native';
-import { multiply } from 'react-native-proximity';
-
-const result = multiply(3, 7);
+import { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
+import {
+  isProximityAvailable,
+  addProximityListener,
+} from 'react-native-proximity';
 
 export default function App() {
+  const [near, setNear] = useState(false);
+
+  useEffect(() => {
+    isProximityAvailable().then((available) => {
+      console.log('Proximity available:', available);
+    });
+
+    const sub = addProximityListener((data) => {
+      setNear(data.near);
+      console.log('Proximity changed:', data);
+    });
+
+    return () => {
+      sub.remove(); // esto hará que RN llame stopObserving → stop()
+    };
+  }, []);
+
   return (
-    <View style={styles.container}>
-      <Text>Result: {result}</Text>
+    <View
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        backgroundColor: 'red',
+      }}
+    >
+      <Text style={{ fontSize: 24 }}>Near? {near ? 'YES' : 'NO'}</Text>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
