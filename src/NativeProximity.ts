@@ -7,13 +7,8 @@ export type ProximityData = {
 };
 
 export interface Spec extends TurboModule {
-  // Saber si el dispositivo tiene sensor de proximidad
   isAvailable(): Promise<boolean>;
 
-  start(): void;
-  stop(): void;
-
-  // Estos dos son el patrón recomendado para eventos en TurboModules
   addListener(eventName: 'proximityDidChange'): void;
   removeListeners(count: number): void;
 }

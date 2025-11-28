@@ -1,33 +1,29 @@
 #import "Proximity.h"
-#import <React/RCTLog.h>
 #import <UIKit/UIKit.h>
 
 @implementation Proximity {
   BOOL _observing;
 }
 
-+ (NSString *)moduleName
-{
++ (NSString *)moduleName {
   return @"Proximity";
 }
 
-// TurboModule / JSI
 - (std::shared_ptr<facebook::react::TurboModule>)getTurboModule:
-    (const facebook::react::ObjCTurboModule::InitParams &)params
-{
+    (const facebook::react::ObjCTurboModule::InitParams &)params {
   return std::make_shared<facebook::react::NativeProximitySpecJSI>(params);
 }
 
-#pragma mark - Métodos del Spec (JS -> nativo)
+#pragma mark - Spec
 
 - (void)isAvailable:(RCTPromiseResolveBlock)resolve
-             reject:(RCTPromiseRejectBlock)reject
-{
-  resolve(@(YES)); // asumimos sensor en iPhone estándar
+             reject:(RCTPromiseRejectBlock)reject {
+  resolve(@(YES));
 }
 
-- (void)start
-{
+#pragma mark - EventEmitter lifecycle
+
+- (void)startObserving {
   dispatch_async(dispatch_get_main_queue(), ^{
     UIDevice *device = [UIDevice currentDevice];
     device.proximityMonitoringEnabled = YES;
@@ -35,15 +31,14 @@
     if (!self->_observing) {
       self->_observing = YES;
       [[NSNotificationCenter defaultCenter] addObserver:self
-                                               selector:@selector(handleProximityChange:)
-                                                   name:UIDeviceProximityStateDidChangeNotification
-                                                 object:device];
+        selector:@selector(handleProximityChange:)
+        name:UIDeviceProximityStateDidChangeNotification
+        object:device];
     }
   });
 }
 
-- (void)stop
-{
+- (void)stopObserving {
   dispatch_async(dispatch_get_main_queue(), ^{
     UIDevice *device = [UIDevice currentDevice];
     device.proximityMonitoringEnabled = NO;
@@ -51,47 +46,36 @@
     if (self->_observing) {
       self->_observing = NO;
       [[NSNotificationCenter defaultCenter] removeObserver:self
-                                                      name:UIDeviceProximityStateDidChangeNotification
-                                                    object:device];
+        name:UIDeviceProximityStateDidChangeNotification
+        object:device];
     }
   });
 }
 
-#pragma mark - EventEmitter (requerido por TurboModule)
+#pragma mark - EventEmitter required
 
-- (void)addListener:(NSString *)eventName
-{
-  // no-op: el control real lo hace start()/stop() desde JS
+- (void)addListener:(NSString *)eventName {
+  [self startObserving];
 }
 
-- (void)removeListeners:(double)count
-{
-  // no-op: el usuario debe llamar stop() explícitamente
+- (void)removeListeners:(double)count {
+  if (count == 0) {
+    [self stopObserving];
+  }
 }
 
-- (NSArray<NSString *> *)supportedEvents
-{
+- (NSArray<NSString *> *)supportedEvents {
   return @[@"proximityDidChange"];
 }
 
-#pragma mark - Notificación de iOS
+#pragma mark - Notification
 
-- (void)handleProximityChange:(NSNotification *)notification
-{
-  [self sendProximityEvent];
-}
-
-#pragma mark - Emitir evento a JS
-
-- (void)sendProximityEvent
-{
+- (void)handleProximityChange:(NSNotification *)notification {
   UIDevice *device = [UIDevice currentDevice];
-  BOOL near = device.proximityState;
-
   [self sendEventWithName:@"proximityDidChange"
                      body:@{
-                       @"near": @(near),
-                       @"distance": [NSNull null] // iOS no da distancia
+                       @"near": @(device.proximityState),
+                       @"distance": [NSNull null]
                      }];
 }
 
